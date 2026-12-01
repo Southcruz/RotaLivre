@@ -1,0 +1,11 @@
+digraph G {
+ graph [rankdir=LR, bgcolor=white, pad=0.15, nodesep=0.2];
+ node [shape=box,style="rounded,filled",fillcolor="#e6f2e9",fontname="DejaVu Sans", fontsize=13];
+ edge [fontname="DejaVu Sans",fontsize=11];
+ api [label="main.py\nRotas HTTP"];
+ auth [label="identity.py\nSessão e perfil"];
+ matching [label="matching.py\nRota, peso e volume"];
+ offer [label="proposals.py\nCotação e aceite"];
+ db [label="repository.py\nConexão e transação"];
+ api -> auth; api -> matching; api -> offer; offer -> matching [label=" valida carga "]; matching -> db; auth -> db;
+}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b36">
+  <title>Rota Livre · Mobilidade de cargas</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="Rota Livre início"><span class="brand-mark">↗</span><span>rota<span class="brand-light">livre</span></span></a>
+    <div class="topbar-right"><span class="live-dot"></span><span class="topbar-caption">Conectando cargas e caminhos</span><button id="exit" class="btn btn-ghost btn-small" hidden>Sair <span aria-hidden="true">↗</span></button></div>
+  </header>
+
+  <main>
+    <section id="access" class="auth-layout">
+      <div class="auth-story">
+        <div class="eyebrow"><span class="live-dot"></span> FRETE INTELIGENTE, CAMINHO SIMPLES</div>
+        <h1>Sua próxima<br><span class="gradient-text">rota começa aqui.</span></h1>
+        <p>Encontre cargas, conecte-se a transportadores e acompanhe oportunidades em um só lugar.</p>
+        <div class="auth-benefits"><span>✦ Rotas no mapa</span><span>✦ Propostas em tempo real</span><span>✦ Mais controle da operação</span></div>
+        <div class="auth-orbit orbit-one"></div><div class="auth-orbit orbit-two"></div>
+      </div>
+      <div class="auth-card">
+        <div class="card-kicker">BEM-VINDO AO ROTA LIVRE</div>
+        <h2>Acesse sua conta</h2><p class="muted">Entre para continuar sua jornada.</p>
+        <form id="auth" class="form-stack">
+          <label>E-mail<input name="email" type="email" autocomplete="email" placeholder="voce@exemplo.com" required></label>
+          <label>Senha<input name="password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo de 8 caracteres" required></label>
+          <label>Perfil para nova conta<select name="role"><option value="solicitante">Solicitante de frete</option><option value="transportador">Transportador</option></select></label>
+          <div class="auth-actions"><button class="btn btn-primary" type="submit">Entrar <span>→</span></button><button class="btn btn-outline" type="submit" value="new">Criar conta</button></div>
+        </form>
+        <div class="secure-note">▣ Seus dados são utilizados para operar sua conta com segurança.</div>
+      </div>
+    </section>
+
+    <section id="panel" hidden>
+      <div class="welcome-row"><div><div class="eyebrow">PAINEL DE OPERAÇÕES</div><h1 id="title">Olá!</h1><p class="muted" id="welcomeText">Acompanhe suas rotas e oportunidades.</p></div><button id="publish" class="btn btn-primary publish-btn">＋ Publicar</button></div>
+      <nav class="app-nav" aria-label="Navegação principal">
+        <button class="nav-item active" data-view="overview">⌂ <span>Visão geral</span></button>
+        <button class="nav-item" data-view="myPostsView">▤ <span>Minhas publicações</span></button>
+        <button class="nav-item" data-view="opportunities">◎ <span>Oportunidades</span></button>
+        <button class="nav-item" data-view="offersView">⇄ <span>Propostas</span><span id="offerCount" class="nav-count" hidden>0</span></button>
+        <button id="garageBtn" class="nav-item" data-view="garageView">▣ <span>Minha garagem</span></button>
+        <button id="refresh" class="nav-item nav-refresh">↻ <span>Atualizar</span></button>
+      </nav>
+
+      <section class="stats-grid" aria-label="Resumo da conta">
+        <article class="stat-card"><span class="stat-icon purple">↗</span><span class="stat-label" id="statPrimaryLabel">Publicações</span><strong id="statPrimary">0</strong><small>Ativas na plataforma</small></article>
+        <article class="stat-card"><span class="stat-icon cyan">◎</span><span class="stat-label">Oportunidades</span><strong id="statMatches">0</strong><small>Compatíveis com seu perfil</small></article>
+        <article class="stat-card"><span class="stat-icon green">⇄</span><span class="stat-label">Propostas</span><strong id="statOffers">0</strong><small>Enviadas ou recebidas</small></article>
+      </section>
+
+      <section id="overviewView" class="dashboard-grid view-section">
+        <div class="map-card">
+          <div class="section-heading map-heading"><div><div class="card-kicker">VISÃO GEOGRÁFICA</div><h2>Mapa de rotas</h2><p class="muted">Explore as regiões das suas viagens e cargas.</p></div><span class="map-status"><span class="live-dot"></span> Mapa ativo</span></div>
+          <div id="liveMap" class="live-map" role="application" aria-label="Mapa interativo de rotas"></div>
+          <div class="map-legend"><span><i class="legend-dot origin-dot"></i> Origem</span><span><i class="legend-dot destination-dot"></i> Destino</span><span class="muted" id="mapCaption">Rotas disponíveis serão exibidas aqui.</span></div>
+        </div>
+        <aside class="side-column">
+          <div class="content-card quick-card"><div class="card-kicker">ACESSO RÁPIDO</div><h2>O que você precisa hoje?</h2><p class="muted">Escolha uma ação para continuar.</p><button class="quick-action" id="quickPublish"><span class="quick-icon">＋</span><span><b id="quickPublishTitle">Publicar uma carga</b><small>Crie uma nova publicação</small></span><span class="quick-arrow">→</span></button><button class="quick-action" id="quickOffers"><span class="quick-icon">⇄</span><span><b>Ver propostas</b><small>Acompanhe suas negociações</small></span><span class="quick-arrow">→</span></button></div>
+          <div class="content-card"><div class="section-heading compact"><div><div class="card-kicker">SEU PERFIL</div><h2>Minha operação</h2></div><span class="profile-avatar">RL</span></div><p class="muted" id="profileSummary">Conta conectada.</p><div class="profile-line"><span>Status da conta</span><b><i class="legend-dot origin-dot"></i> Ativa</b></div></div>
+        </aside>
+      </section>
+
+      <section id="myPostsView" class="content-card view-section" hidden>
+        <div class="section-heading"><div><div class="card-kicker">GERENCIAMENTO</div><h2>Minhas publicações</h2><p class="muted">Consulte e edite seus pedidos ou viagens ainda não contratados.</p></div><button id="newPost" class="btn btn-primary">＋ Nova publicação</button></div>
+        <div id="myPosts" class="cards-grid"></div>
+      </section>
+
+      <section id="opportunitiesView" class="content-card view-section" hidden>
+        <div class="section-heading"><div><div class="card-kicker">MATCHING INTELIGENTE</div><h2 id="feedTitle">Oportunidades para você</h2><p class="muted">Resultados compatíveis com a publicação selecionada.</p></div></div>
+        <label class="selector-label">Escolha sua publicação<select id="selector"></select></label>
+        <div id="feed" class="cards-grid"></div>
+      </section>
+
+      <section id="offersView" class="content-card view-section" hidden><div class="section-heading"><div><div class="card-kicker">NEGOCIAÇÕES</div><h2>Minhas propostas</h2><p class="muted">Acompanhe o andamento dos seus fretes.</p></div></div><div id="offers" class="cards-grid"></div></section>
+
+      <section id="garageView" class="content-card view-section" hidden><div class="section-heading"><div><div class="card-kicker">FROTA</div><h2>Minha garagem</h2><p class="muted">Gerencie os veículos usados nas suas viagens.</p></div></div><div id="vehicles" class="cards-grid"></div><div class="vehicle-form-wrap"><h3>Cadastrar veículo</h3><form id="vehicleForm" class="editor-form"><label>Modelo<input name="model" required placeholder="Ex.: Fiat Fiorino"></label><label>Placa<input name="plate" maxlength="8" required placeholder="ABC1D23"></label><label>Capacidade máxima (kg)<input name="max_weight" type="number" min="1" required></label><label>Volume máximo (litros)<input name="max_volume" type="number" min="1" required></label><label>Foto do veículo<input name="photo" type="file" accept="image/jpeg,image/png"></label><div class="editor-actions"><button class="btn btn-primary">Salvar veículo →</button></div></form></div></section>
+
+      <section id="editor" class="content-card editor-card" hidden>
+        <div class="section-heading"><div><div class="card-kicker">NOVA PUBLICAÇÃO</div><h2 id="formTitle">Criar publicação</h2><p class="muted">Informe os detalhes para encontrar a combinação ideal.</p></div><button type="button" id="closeEditor" class="icon-btn" aria-label="Fechar">×</button></div>
+        <form id="route" class="editor-form">
+          <label id="vehicleField">Veículo<select name="vehicle_id"></select></label>
+          <label id="descField">Descrição da carga<input name="description" maxlength="160" placeholder="Ex.: 4 caixas de livros"></label>
+          <div class="form-section-label">LOCALIDADES DO TRAJETO</div>
+          <p class="muted location-help">Informe município e UF nos dois pontos. Ex.: Arapiraca - AL. Esses dados são usados para encontrar combinações.</p>
+          <label class="field-with-icon"><span class="field-pin start-pin"></span>Localidade de origem<input name="origin" required maxlength="100" placeholder="Cidade - UF (ex.: Arapiraca - AL)"></label>
+          <label class="field-with-icon"><span class="field-pin end-pin"></span>Localidade de destino<input name="destination" required maxlength="100" placeholder="Cidade - UF (ex.: Maceió - AL)"></label>
+          <label id="dateField">Data<input type="date" name="day" required></label>
+          <div class="form-section-label">CAPACIDADE E DETALHES</div>
+          <label><span id="weightLabel">Peso (kg)</span><input type="number" name="weight" min="1" required placeholder="0"></label>
+          <label><span id="volumeLabel">Volume (litros)</span><input type="number" name="volume" min="1" required placeholder="0"></label>
+          <label id="photoField">Foto da carga<input type="file" name="photo" accept="image/jpeg,image/png"></label>
+          <div class="editor-actions"><button type="button" id="mapBtn" class="btn btn-outline">⌖ Visualizar rota</button><button class="btn btn-primary">Publicar agora →</button></div>
+        </form>
+        <div id="map" class="route-map" hidden></div>
+      </section>
+    </section>
+    <p id="notice" role="status" aria-live="polite"></p>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="config.js"></script><script src="app.js"></script>
+</body></html>

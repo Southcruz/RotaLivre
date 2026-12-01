@@ -1,0 +1,2117 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Rota Livre",
+    "version": "2.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Operação"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco de dados indisponível.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/accounts": {
+      "post": {
+        "tags": [
+          "Identidade"
+        ],
+        "summary": "Signup",
+        "operationId": "signup_accounts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Account"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual, disponibilidade ou unicidade.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "tags": [
+          "Identidade"
+        ],
+        "summary": "Login",
+        "operationId": "login_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciais inválidas ou sessão expirada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cargo": {
+      "post": {
+        "tags": [
+          "Cargas"
+        ],
+        "summary": "Register Load",
+        "operationId": "register_load_cargo_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cargo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciais inválidas ou sessão expirada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para esta operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/trips": {
+      "post": {
+        "tags": [
+          "Frota"
+        ],
+        "summary": "Register Trip",
+        "operationId": "register_trip_trips_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Trip"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciais inválidas ou sessão expirada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para esta operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/trips/{key}/matches": {
+      "get": {
+        "tags": [
+          "Compatibilidade"
+        ],
+        "summary": "Matches",
+        "operationId": "matches_trips__key__matches_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedCargo"
+                  },
+                  "title": "Response Matches Trips  Key  Matches Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciais inválidas ou sessão expirada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para esta operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/offers": {
+      "post": {
+        "tags": [
+          "Propostas"
+        ],
+        "summary": "Offer",
+        "operationId": "offer_offers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Offer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciais inválidas ou sessão expirada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para esta operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual, disponibilidade ou unicidade.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/offers/{key}/accept": {
+      "post": {
+        "tags": [
+          "Propostas"
+        ],
+        "summary": "Accept",
+        "operationId": "accept_offers__key__accept_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciais inválidas ou sessão expirada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para esta operação.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Proposta inexistente ou pertencente a outro solicitante.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com o estado atual, disponibilidade ou unicidade.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard": {
+      "get": {
+        "tags": [
+          "Painel"
+        ],
+        "summary": "Personal Dashboard",
+        "operationId": "personal_dashboard_dashboard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciais inválidas ou sessão expirada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/market/vehicles": {
+      "post": {
+        "tags": [
+          "Mercado de fretes"
+        ],
+        "summary": "Add Vehicle",
+        "operationId": "add_vehicle_market_vehicles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Vehicle"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/market/trips": {
+      "post": {
+        "tags": [
+          "Mercado de fretes"
+        ],
+        "summary": "Publish Trip",
+        "operationId": "publish_trip_market_trips_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Journey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/market/loads": {
+      "post": {
+        "tags": [
+          "Mercado de fretes"
+        ],
+        "summary": "Publish Load",
+        "operationId": "publish_load_market_loads_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Load"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/market/mine": {
+      "get": {
+        "tags": [
+          "Mercado de fretes"
+        ],
+        "summary": "Mine",
+        "operationId": "mine_market_mine_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketMine"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/market/loads/{key}": {
+      "put": {
+        "tags": [
+          "Mercado de fretes"
+        ],
+        "summary": "Update Load",
+        "operationId": "update_load_market_loads__key__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLoad"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/trips/{key}": {
+      "put": {
+        "tags": [
+          "Mercado de fretes"
+        ],
+        "summary": "Update Trip",
+        "operationId": "update_trip_market_trips__key__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateJourney"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/trips/available": {
+      "get": {
+        "tags": [
+          "Mercado de fretes"
+        ],
+        "summary": "Available Trips",
+        "description": "Lista viagens de outros transportadores com capacidade e data disponíveis.\n\nEssa vitrine permite que solicitantes descubram viagens antes mesmo de\ncadastrarem uma carga. O envio de proposta continua condicionado ao matching.",
+        "operationId": "available_trips_market_trips_available_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MarketFeedItem"
+                  },
+                  "type": "array",
+                  "title": "Response Available Trips Market Trips Available Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/market/feed/{key}": {
+      "get": {
+        "tags": [
+          "Mercado de fretes"
+        ],
+        "summary": "Feed",
+        "operationId": "feed_market_feed__key__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MarketFeedItem"
+                  },
+                  "title": "Response Feed Market Feed  Key  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Account": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 160,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "solicitante",
+              "transportador"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "role"
+        ],
+        "title": "Account"
+      },
+      "Cargo": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Origin",
+            "examples": [
+              "Arapiraca"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Destination",
+            "examples": [
+              "Maceió"
+            ]
+          },
+          "weight": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Weight"
+          },
+          "volume": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Volume"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin",
+          "destination",
+          "weight",
+          "volume"
+        ],
+        "title": "Cargo"
+      },
+      "Created": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "Created"
+      },
+      "Dashboard": {
+        "properties": {
+          "cargo": {
+            "items": {
+              "$ref": "#/components/schemas/SavedCargo"
+            },
+            "type": "array",
+            "title": "Cargo"
+          },
+          "trips": {
+            "items": {
+              "$ref": "#/components/schemas/SavedTrip"
+            },
+            "type": "array",
+            "title": "Trips"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/SavedOffer"
+            },
+            "type": "array",
+            "title": "Offers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cargo",
+          "trips",
+          "offers"
+        ],
+        "title": "Dashboard"
+      },
+      "Error": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "Error"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "postgresql",
+              "sqlite"
+            ],
+            "title": "Database"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "database"
+        ],
+        "title": "Health"
+      },
+      "Journey": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Origin",
+            "examples": [
+              "Arapiraca"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Destination",
+            "examples": [
+              "Maceió"
+            ]
+          },
+          "weight": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Weight"
+          },
+          "volume": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Volume"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "vehicle_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Vehicle Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin",
+          "destination",
+          "weight",
+          "volume",
+          "day",
+          "vehicle_id"
+        ],
+        "title": "Journey"
+      },
+      "Load": {
+        "properties": {
+          "photo": {
+            "type": "string",
+            "maxLength": 700000,
+            "title": "Photo",
+            "default": ""
+          },
+          "origin": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Origin",
+            "examples": [
+              "Arapiraca"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Destination",
+            "examples": [
+              "Maceió"
+            ]
+          },
+          "weight": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Weight"
+          },
+          "volume": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Volume"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin",
+          "destination",
+          "weight",
+          "volume",
+          "day",
+          "description"
+        ],
+        "title": "Load"
+      },
+      "Login": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 160,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "Login"
+      },
+      "MarketFeedItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight"
+          },
+          "volume": {
+            "type": "integer",
+            "title": "Volume"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "origin",
+          "destination",
+          "weight",
+          "volume"
+        ],
+        "title": "MarketFeedItem"
+      },
+      "MarketLoad": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight"
+          },
+          "volume": {
+            "type": "integer",
+            "title": "Volume"
+          },
+          "open": {
+            "type": "integer",
+            "title": "Open"
+          },
+          "pickup": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pickup"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "owner",
+          "origin",
+          "destination",
+          "weight",
+          "volume",
+          "open"
+        ],
+        "title": "MarketLoad"
+      },
+      "MarketMine": {
+        "properties": {
+          "vehicles": {
+            "items": {
+              "$ref": "#/components/schemas/MarketVehicle"
+            },
+            "type": "array",
+            "title": "Vehicles"
+          },
+          "trips": {
+            "items": {
+              "$ref": "#/components/schemas/MarketTrip"
+            },
+            "type": "array",
+            "title": "Trips"
+          },
+          "loads": {
+            "items": {
+              "$ref": "#/components/schemas/MarketLoad"
+            },
+            "type": "array",
+            "title": "Loads"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/MarketOffer"
+            },
+            "type": "array",
+            "title": "Offers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vehicles",
+          "trips",
+          "loads",
+          "offers"
+        ],
+        "title": "MarketMine"
+      },
+      "MarketOffer": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "price": {
+            "type": "integer",
+            "title": "Price"
+          },
+          "vehicle": {
+            "type": "string",
+            "title": "Vehicle"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Pendente",
+              "Aceita",
+              "Encerrada",
+              "Incompatível"
+            ],
+            "title": "Status"
+          },
+          "plate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plate"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "Enviada",
+              "Recebida"
+            ],
+            "title": "Direction"
+          },
+          "cargo_id": {
+            "type": "string",
+            "title": "Cargo Id"
+          },
+          "trip_id": {
+            "type": "string",
+            "title": "Trip Id"
+          },
+          "pickup": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pickup"
+          },
+          "departure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure"
+          },
+          "counterpart": {
+            "type": "string",
+            "title": "Counterpart"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "price",
+          "vehicle",
+          "origin",
+          "destination",
+          "status",
+          "direction",
+          "cargo_id",
+          "trip_id",
+          "counterpart"
+        ],
+        "title": "MarketOffer"
+      },
+      "MarketTrip": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "vehicle": {
+            "type": "string",
+            "title": "Vehicle"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "weight": {
+            "type": "integer",
+            "title": "Weight"
+          },
+          "volume": {
+            "type": "integer",
+            "title": "Volume"
+          },
+          "departure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure"
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "owner",
+          "vehicle",
+          "origin",
+          "destination",
+          "weight",
+          "volume"
+        ],
+        "title": "MarketTrip"
+      },
+      "MarketVehicle": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "plate": {
+            "type": "string",
+            "title": "Plate"
+          },
+          "max_weight": {
+            "type": "integer",
+            "title": "Max Weight"
+          },
+          "max_volume": {
+            "type": "integer",
+            "title": "Max Volume"
+          },
+          "photo": {
+            "type": "string",
+            "title": "Photo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "owner",
+          "model",
+          "plate",
+          "max_weight",
+          "max_volume",
+          "photo"
+        ],
+        "title": "MarketVehicle"
+      },
+      "Offer": {
+        "properties": {
+          "cargo": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Cargo"
+          },
+          "trip": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Trip"
+          },
+          "price": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Price",
+            "description": "Valor em centavos",
+            "examples": [
+              9000
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "cargo",
+          "trip",
+          "price"
+        ],
+        "title": "Offer"
+      },
+      "Result": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "Result"
+      },
+      "SavedCargo": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Origin",
+            "examples": [
+              "Arapiraca"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Destination",
+            "examples": [
+              "Maceió"
+            ]
+          },
+          "weight": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Weight"
+          },
+          "volume": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Volume"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "open": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "title": "Open"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin",
+          "destination",
+          "weight",
+          "volume",
+          "id",
+          "owner",
+          "open"
+        ],
+        "title": "SavedCargo"
+      },
+      "SavedOffer": {
+        "properties": {
+          "cargo": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Cargo"
+          },
+          "trip": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Trip"
+          },
+          "price": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Price",
+            "description": "Valor em centavos",
+            "examples": [
+              9000
+            ]
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "origin": {
+            "type": "string",
+            "title": "Origin"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "vehicle": {
+            "type": "string",
+            "title": "Vehicle"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Pendente",
+              "Aceita",
+              "Encerrada"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cargo",
+          "trip",
+          "price",
+          "id",
+          "origin",
+          "destination",
+          "vehicle",
+          "status"
+        ],
+        "title": "SavedOffer"
+      },
+      "SavedTrip": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Origin",
+            "examples": [
+              "Arapiraca"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Destination",
+            "examples": [
+              "Maceió"
+            ]
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Weight",
+            "description": "Peso restante em kg"
+          },
+          "volume": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Volume",
+            "description": "Volume restante em litros"
+          },
+          "vehicle": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Vehicle"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin",
+          "destination",
+          "weight",
+          "volume",
+          "vehicle",
+          "id",
+          "owner"
+        ],
+        "title": "SavedTrip"
+      },
+      "Session": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "solicitante",
+              "transportador"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "role"
+        ],
+        "title": "Session"
+      },
+      "Trip": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Origin",
+            "examples": [
+              "Arapiraca"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Destination",
+            "examples": [
+              "Maceió"
+            ]
+          },
+          "weight": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Weight"
+          },
+          "volume": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Volume"
+          },
+          "vehicle": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Vehicle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin",
+          "destination",
+          "weight",
+          "volume",
+          "vehicle"
+        ],
+        "title": "Trip"
+      },
+      "UpdateJourney": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Origin",
+            "examples": [
+              "Arapiraca"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Destination",
+            "examples": [
+              "Maceió"
+            ]
+          },
+          "weight": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Weight"
+          },
+          "volume": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Volume"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "vehicle_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Vehicle Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin",
+          "destination",
+          "weight",
+          "volume",
+          "day",
+          "vehicle_id"
+        ],
+        "title": "UpdateJourney"
+      },
+      "UpdateLoad": {
+        "properties": {
+          "photo": {
+            "type": "string",
+            "maxLength": 700000,
+            "title": "Photo",
+            "default": ""
+          },
+          "origin": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Origin",
+            "examples": [
+              "Arapiraca"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Destination",
+            "examples": [
+              "Maceió"
+            ]
+          },
+          "weight": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Weight"
+          },
+          "volume": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Volume"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "origin",
+          "destination",
+          "weight",
+          "volume",
+          "day",
+          "description"
+        ],
+        "title": "UpdateLoad"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Vehicle": {
+        "properties": {
+          "photo": {
+            "type": "string",
+            "maxLength": 700000,
+            "title": "Photo",
+            "default": ""
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Model"
+          },
+          "plate": {
+            "type": "string",
+            "title": "Plate"
+          },
+          "max_weight": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Max Weight"
+          },
+          "max_volume": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Max Volume"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "plate",
+          "max_weight",
+          "max_volume"
+        ],
+        "title": "Vehicle"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
