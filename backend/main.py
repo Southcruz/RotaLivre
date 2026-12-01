@@ -19,7 +19,7 @@ async def lifespan(app):
 app = FastAPI(title="Rota Livre", version="2.0", lifespan=lifespan)
 origins = os.getenv("FRONTEND_ORIGIN", "http://localhost:8001").split(",")
 app.add_middleware(CORSMiddleware, allow_origins=[o.strip().rstrip("/") for o in origins],
-                   allow_methods=["GET", "POST", "PUT"], allow_headers=["Authorization", "Content-Type"])
+                   allow_methods=["GET", "POST", "PUT"], allow_headers=["Authorization", "Content-Type", "X-Operation-Mode"])
 User = Annotated[dict, Depends(identity.current)]
 
 
@@ -85,3 +85,6 @@ def personal_dashboard(user: User):
 
 from .market import router as market_router
 app.include_router(market_router)
+
+from .chat import router as chat_router
+app.include_router(chat_router)

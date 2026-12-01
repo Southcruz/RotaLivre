@@ -45,3 +45,14 @@ CREATE TABLE IF NOT EXISTS cargo_details (
     pickup TEXT NOT NULL,
     photo TEXT NOT NULL DEFAULT ''
 );
+
+CREATE TABLE IF NOT EXISTS chats (
+ id TEXT PRIMARY KEY, kind TEXT NOT NULL, listing TEXT NOT NULL,
+ guest TEXT NOT NULL REFERENCES users(id), owner TEXT NOT NULL REFERENCES users(id),
+ title TEXT NOT NULL, UNIQUE(kind,listing,guest), CHECK(guest<>owner)
+);
+CREATE TABLE IF NOT EXISTS chat_messages (
+ id TEXT PRIMARY KEY, chat TEXT NOT NULL REFERENCES chats(id),
+ sender TEXT NOT NULL REFERENCES users(id), body TEXT NOT NULL, sent BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS chat_time ON chat_messages(chat,sent,id);

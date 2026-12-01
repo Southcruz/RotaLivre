@@ -46,7 +46,7 @@ def publish_trip(page, day):
     form.locator('[name="weight"]').fill("150")
     form.locator('[name="volume"]').fill("80")
     form.get_by_role("button", name="Publicar").click()
-    expect(page.locator("#feed")).to_contain_text("Nenhuma carga compatível", timeout=5000)
+    expect(page.locator("#feed")).to_contain_text("Nenhum resultado compatível", timeout=5000)
 
 
 def publish_load(page, day):
@@ -76,6 +76,7 @@ def demonstrate():
         publish_vehicle(driver)
         publish_trip(driver, day)
         # O solicitante consegue consultar viagens mesmo antes de cadastrar uma carga.
+        owner.get_by_role("button",name="Atualizar").click()
         expect(owner.locator("#feed")).to_contain_text("Furgão de demonstração")
         publish_load(owner, day)
         # Verifica a tela de publicações e a edição do pedido.
@@ -113,7 +114,7 @@ def demonstrate():
         driver.get_by_role("button", name="Atualizar").click()
         driver.get_by_role("button", name="Propostas").click()
         expect(driver.locator("#offers")).to_contain_text("Aceita")
-        expect(driver.locator("#feed")).to_contain_text("Nenhuma carga compatível")
+        expect(driver.locator("#feed")).to_contain_text("Nenhum resultado compatível")
         expect(driver.locator("#selector")).to_contain_text("60 kg · 30 L")
 
         owner.close()

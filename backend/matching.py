@@ -8,7 +8,7 @@ CANDIDATES = """
       ON c.weight <= t.weight AND c.volume <= t.volume
     LEFT JOIN cargo_details cd ON cd.cargo=c.id
     LEFT JOIN trip_details td ON td.trip=t.id
-    WHERE c.open = 1 AND t.id = ? AND t.owner = ?
+    WHERE c.owner<>t.owner AND c.open=1 AND t.id = ? AND t.owner = ?
       AND (cd.pickup IS NULL OR td.departure IS NULL OR cd.pickup=td.departure)
       AND (cd.pickup IS NULL OR cd.pickup>=CAST(CURRENT_DATE AS TEXT))
       AND (td.departure IS NULL OR td.departure>=CAST(CURRENT_DATE AS TEXT))

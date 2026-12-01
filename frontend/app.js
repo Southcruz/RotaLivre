@@ -4,12 +4,17 @@ try { session = JSON.parse(sessionStorage.getItem('session')); } catch { session
 let mine = {};
 let working = false;
 let liveMap, previewMap, liveRouteLayer, previewRouteLayer;
-let liveMarkers = [];
+
 let activeView = 'overview';
 let editing = null;
 const driver = () => session?.role === 'transportador';
 
 function clearSession() {
+  el('region').value='';el('localFilter').value='';el('selector').replaceChildren();
+  el('geoInfo').textContent=geoText;
+  if(typeof resetChat==="function")resetChat();
+  resetCorridor();lastCity="";el("corridor").reset();
+  currentFeed=null;feedSequence++;
   session = null; sessionStorage.removeItem('session');
   el('access').hidden = false; el('panel').hidden = true; el('exit').hidden = true;
   for (const id of ['feed','offers','map','vehicles','selector']) el(id).replaceChildren();
@@ -20,6 +25,7 @@ function clearSession() {
 
 async function api(path, body, method) {
   const headers = {};
+  if(session) headers['X-Operation-Mode']=session.role;
   if (session) headers.Authorization = 'Bearer ' + session.token;
   if (body) headers['Content-Type'] = 'application/json';
   let response;
@@ -36,10 +42,10 @@ async function api(path, body, method) {
 
 async function run(task) {
   if (working) return;
-  working = true; el('notice').textContent = 'Carregando…';
+  working = true; el('mode').disabled=true; el('notice').textContent = 'Carregando…';
   try { el('notice').textContent = await task() || ''; }
   catch (error) { el('notice').textContent = error.message; }
-  finally { working = false; }
+  finally { working = false; el('mode').disabled=false; }
 }
 
 function card(parent,title,detail,photo) {
@@ -56,7 +62,7 @@ const capacity=row=>`${row.weight} kg · ${row.volume} L`;
 const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 
 function setView(view){
-  activeView=view;
+  activeView=view;el('editor').hidden=true;
   for(const section of document.querySelectorAll('.view-section')) section.hidden=section.id!==(view==='overview'?'overviewView':view);
   document.querySelectorAll('.nav-item[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===view));
   if(view==='garageView') el('garageView').hidden=false;
@@ -70,9 +76,22 @@ function initMap(target,kind){
   if(kind==='live') liveRouteLayer=L.layerGroup().addTo(map); else previewRouteLayer=L.layerGroup().addTo(map);
   return map;
 }
-async function geocode(place){
+const knownCities=new Map(),pendingCities=new Map();
+let lookupQueue=Promise.resolve(),lastLookup=0;
+function geocode(place){
+  const key=plain(place);
+  if(knownCities.has(key))return Promise.resolve(knownCities.get(key));
+  if(pendingCities.has(key))return pendingCities.get(key);
+  const result=lookupQueue.then(async()=>{
+    await new Promise(done=>setTimeout(done,Math.max(0,1050-(Date.now()-lastLookup))));
+    lastLookup=Date.now();
+    const point=await lookupCity(place);knownCities.set(key,point);return point;
+  }).finally(()=>pendingCities.delete(key));
+  lookupQueue=result.catch(()=>{});pendingCities.set(key,result);return result;
+}
+async function lookupCity(place){
   const query=place.toLowerCase().includes('brasil')?place:place+', Brasil';
-  const response=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(query),{headers:{'Accept':'application/json'}});
+  const response=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(query),{signal:AbortSignal.timeout(10000),headers:{'Accept':'application/json'}});
   if(!response.ok) throw Error('O serviço de mapas está indisponível no momento.');
   const results=await response.json();
   if(!results.length) throw Error(`Não encontrei “${place}”. Informe cidade e estado, por exemplo: Arapiraca - AL.`);
@@ -89,7 +108,7 @@ async function drawRoute(map,layer,origin,destination,fit=true){
   if(!result.routes?.length) throw Error('Não foi possível encontrar uma rota entre essas cidades.');
   const route=result.routes[0];
   const line=L.geoJSON(route.geometry,{style:{color:'#695cf0',weight:5,opacity:.88,lineCap:'round'}}).addTo(layer);
-  const marker=(point,type,label)=>L.marker(point,{icon:L.divIcon({className:'',html:`<span class="route-marker ${type}"></span>`,iconSize:[16,16],iconAnchor:[8,8]})}).bindPopup(label).addTo(layer);
+  const marker=(point,type,label)=>L.marker(point,{icon:L.divIcon({className:'',html:`<span class="route-marker ${type}"></span>`,iconSize:[16,16],iconAnchor:[8,8]})}).bindPopup(document.createTextNode(label)).addTo(layer);
   marker(start,'origin',`Origem: ${origin}`); marker(end,'destination',`Destino: ${destination}`);
   if(fit)map.fitBounds(line.getBounds().pad(.18));
   return {distance:(route.distance/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' km',duration:Math.round(route.duration/60)+' min'};
@@ -108,32 +127,36 @@ async function updateLiveMap(){
 
 async function feed(){
   const key=el('selector').value;el('feed').replaceChildren();el('statMatches').textContent='0';
-  if(!key){
-    if(driver()){el('feed').textContent='Publique uma viagem para procurar cargas.';return;}
-    const trips=await api('/market/trips/available');
-    el('feedTitle').textContent='Viagens disponíveis';
-    el('feed').previousElementSibling?.querySelector('.muted')?.replaceChildren(document.createTextNode('Conheça as viagens publicadas por transportadores. Cadastre uma carga para verificar compatibilidade e enviar propostas.'));
-    if(!trips.length){el('feed').textContent='Ainda não há viagens disponíveis de outros transportadores. Quando um transportador publicar uma viagem com capacidade livre, ela aparecerá aqui.';return;}
-    el('statMatches').textContent=trips.length;
-    for(const row of trips)card('feed',row.title||'Viagem disponível',`${routeName(row)} · ${row.day||'Data a combinar'} · Espaço livre: ${capacity(row)}`,row.photo);
-    return;
-  }
-  const entries=await api('/market/feed/'+key);
-  if(!entries.length){
-    if(driver()){
-      el('feed').textContent='Nenhuma carga compatível com esta viagem. Confira origem, destino, data e capacidade.';
-      return;
-    }
-    const trips=await api('/market/trips/available');
-    const message=document.createElement('p');message.className='muted';message.textContent='Não encontramos uma viagem que corresponda a esta carga. Veja outras viagens publicadas abaixo; para enviar uma proposta, origem, destino, data e capacidade precisam ser compatíveis.';el('feed').append(message);
-    if(!trips.length){el('feed').append(document.createTextNode('Ainda não há outras viagens publicadas.'));return;}
-    for(const row of trips)card('feed',row.title||'Viagem disponível',`${routeName(row)} · ${row.day||'Data a combinar'} · Espaço livre: ${capacity(row)}`,row.photo);
-    return;
-  }
+  const path=key?'/market/feed/'+key:(driver()?'/market/loads/available':'/market/trips/available');
+  const sequence=++feedSequence;
+  const all=await api(path);
+  if(sequence!==feedSequence||!session)return;
+  currentFeed={all,key};
+  renderFeed();
+}
+function renderFeed(){
+  if(!currentFeed)return;
+  el('feed').replaceChildren();el('statMatches').textContent='0';
+  const {all,key}=currentFeed;
+  const entries=distances ? all.filter(r=>distances.has(r.id)).sort((a,b)=>distances.get(a.id)-distances.get(b.id)) : all.filter(inRegion);
+  el('feedTitle').textContent=driver()?'Cargas disponíveis':'Viagens disponíveis';
+  if(!entries.length){el('feed').textContent=key?'Nenhum resultado compatível com sua publicação e os filtros de origem.':'Nenhum anúncio disponível para estes filtros.';return;}
   el('statMatches').textContent=entries.length;
   for(const row of entries){
     const item=card('feed',row.title||'Oportunidade',`${routeName(row)} · ${row.day||'Data a combinar'} · ${capacity(row)}`,row.photo);
-    if(driver()){
+    action(item,'Conversar sobre este anúncio',()=>startChat(row));
+    if(distances){const d=document.createElement('p');d.textContent='Até '+Math.ceil(distances.get(row.id))+' km da rota nos pontos de coleta e entrega.';item.append(d);}
+    if(!key){
+      action(item,driver()?'Publicar viagem nesta rota':'Publicar carga nesta rota',()=>{
+        openEditor();
+        if(el('editor').hidden)return 'Cadastre um veículo na garagem para publicar sua viagem.';
+        const fields=el('route').elements;
+        fields.origin.value=row.origin;fields.destination.value=row.destination;
+        if(row.day)fields.day.value=row.day;
+        return 'Confira a rota, a data e a capacidade antes de publicar.';
+      });
+    }
+    if(driver() && key){
       const label=document.createElement('label');label.textContent='Preço do frete (R$)';
       const input=document.createElement('input');Object.assign(input,{type:'number',min:'0.01',step:'0.01',required:true,placeholder:'Ex.: 350,00'});label.append(input);item.append(label);
       action(item,'Enviar proposta →',async()=>{if(!input.reportValidity())return;await api('/offers',{trip:key,cargo:row.id,price:Math.round(input.valueAsNumber*100)});await refresh();return 'Proposta enviada ao solicitante.';});
@@ -144,7 +167,7 @@ async function feed(){
 async function refresh(){
   mine=await api('/market/mine');
   const entries=driver()?mine.trips:mine.loads.filter(c=>c.open);
-  options(el('selector'),entries,r=>`${r.description||r.vehicle||'Publicação'} · ${routeName(r)} · ${capacity(r)}`);
+  options(el('selector'),[{id:'',all:true},...entries],r=>r.all?'Todas as disponíveis':`${r.description||r.vehicle||'Publicação'} · ${routeName(r)} · ${capacity(r)}`);
   options(el('route').elements.vehicle_id,mine.vehicles,v=>`${v.model} · ${v.plate}`);
   el('vehicles').replaceChildren();
   for(const v of mine.vehicles)card('vehicles',v.model,`${v.plate} · ${v.max_weight} kg · ${v.max_volume} L`,v.photo);
@@ -195,7 +218,7 @@ async function show(){
   el('dateField').querySelector('input').min=new Date().toISOString().slice(0,10);
   el('quickOffers').hidden=false;
   document.querySelector('[data-view="myPostsView"]').hidden=false;
-  setView('overview');ensureLiveMap();await refresh();
+  el('mode').value=session.role;setView('opportunities');ensureLiveMap();await refresh();
 }
 
 el('auth').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));const create=e.submitter?.value==='new';run(async()=>{if(create)await api('/accounts',data);session=await api('/login',{email:data.email,password:data.password});sessionStorage.setItem('session',JSON.stringify(session));e.target.reset();await show();});};
@@ -219,7 +242,7 @@ function openEditor(){
   editing=null;el('formTitle').textContent=driver()?'Publicar viagem':'Publicar carga';
   el('editor').querySelector('.card-kicker').textContent='NOVA PUBLICAÇÃO';
   el('editor').querySelector('button[type="submit"]').textContent='Publicar agora →';
-  el('route').reset();el('map').hidden=true;el('editor').scrollIntoView({behavior:'smooth',block:'start'});
+  el('route').reset();el('route').elements.origin.value=lastCity;el('map').hidden=true;el('editor').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function openEdit(post){
   editing=post.id;
@@ -241,7 +264,80 @@ el('closeEditor').onclick=()=>{editing=null;el('editor').hidden=true;setView('ov
 el('garageBtn').onclick=()=>setView('garageView');
 el('quickOffers').onclick=()=>setView('offersView');
 el('refresh').onclick=()=>run(refresh);
-el('selector').onchange=()=>run(async()=>{await feed();await updateLiveMap();});
+el('selector').onchange=()=>run(async()=>{resetCorridor();await feed();await updateLiveMap();});
 document.querySelectorAll('.nav-item[data-view]').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view)));
 el('exit').onclick=()=>run(async()=>{clearSession();return 'Você saiu da sua conta.';});
+const areas={
+  Norte:'AC AP AM PA RO RR TO',Nordeste:'AL BA CE MA PB PE PI RN SE',
+  'Centro-Oeste':'DF GO MT MS',Sudeste:'ES MG RJ SP',Sul:'PR RS SC'
+};
+const geoText=el('geoInfo').textContent;
+const plain=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+for(const name of Object.keys(areas))el('region').add(new Option(name,name));
+function inRegion(row){
+  const uf=row.origin.toUpperCase().match(/(?:^|[\s,/-])([A-Z]{2})\s*$/)?.[1];
+  const area=areas[el('region').value],query=plain(el('localFilter').value);
+  return (!area||area.split(' ').includes(uf)) && (!query||(query.length===2?uf===query.toUpperCase():plain(row.origin).includes(query)));
+}
+let feedSequence=0,currentFeed=null;
+// A digitação reaplica a busca mais recente sem perder letras durante requisições.
+el('region').onchange=()=>{resetCorridor();renderFeed();};
+el('localFilter').oninput=()=>{resetCorridor();renderFeed();};
+el('mode').onchange=()=>run(async()=>{
+  resetCorridor();session.role=el('mode').value;sessionStorage.setItem('session',JSON.stringify(session));
+  editing=null;el('editor').hidden=true;el('route').reset();el('selector').replaceChildren();await show();
+});
+async function locate(forForm){
+  if(!navigator.geolocation)throw Error('Localização indisponível. Escolha sua região manualmente.');
+  let position;
+  try{position=await new Promise((yes,no)=>navigator.geolocation.getCurrentPosition(yes,no,{timeout:12000,enableHighAccuracy:false}));}
+  catch{throw Error('Localização indisponível ou permissão recusada. Escolha sua região manualmente.');}
+  const params=new URLSearchParams({format:'jsonv2',zoom:'10',lat:position.coords.latitude.toFixed(2),lon:position.coords.longitude.toFixed(2)});
+  let uf,city;
+  try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?'+params,{signal:AbortSignal.timeout(10000),referrerPolicy:'no-referrer'});const data=await r.json();const addr=data.address||{};city=addr.city||addr.town||addr.municipality||addr.village;uf=data.address?.['ISO3166-2-lvl4']?.match(/^BR-([A-Z]{2})$/)?.[1];}catch{}
+  if(!city||!uf)throw Error('Não foi possível identificar o município. Digite a cidade e a UF.');
+  lastCity=city+' - '+uf;el('fromCity').value=lastCity;
+  if(forForm||!editing)el('route').elements.origin.value=lastCity;
+  el('geoInfo').textContent='Origem aproximada: '+lastCity+'. Confira o município antes de continuar.';
+  resetCorridor();renderFeed();
+  (forForm?el('route').elements.destination:el('toCity')).focus();
+}
+el('locate').onclick=()=>run(()=>locate(false));
+el('locateForm').onclick=()=>run(()=>locate(true));
+let lastCity='',distances=null;
+function resetCorridor(){distances=null;el('routeStatus').textContent='';}
+el('clearRoute').onclick=()=>run(async()=>{el('corridor').reset();el('fromCity').value=lastCity;resetCorridor();await feed();});
+const routeCache=new Map();
+async function cityPoint(name){
+  const [lat,lon]=await geocode(name);return [lon,lat];
+}
+async function road(from,to){
+  const key=[from,to].join('|');if(routeCache.has(key))return routeCache.get(key);
+  const r=await fetch('https://router.project-osrm.org/route/v1/driving/'+from.join(',')+';'+to.join(',')+'?overview=full&geometries=geojson',{signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw Error('Serviço de rotas indisponível. Tente novamente.');
+  const line=(await r.json()).routes?.[0]?.geometry?.coordinates;
+  if(!line?.length)throw Error('Não foi encontrada uma rota rodoviária.');
+  routeCache.set(key,line);return line;
+}
+el('corridor').onsubmit=e=>{e.preventDefault();run(async()=>{
+  resetCorridor();el('region').value='';el('localFilter').value='';el('selector').value='';
+  await feed();
+  const from=await cityPoint(el('fromCity').value),to=await cityPoint(el('toCity').value);
+  const radius=Number(el('radius').value),found=new Map();
+  const line=driver()?await road(from,to):null;
+  let skipped=0;
+  el('routeStatus').textContent='Verificando os anúncios ao longo do trajeto…';
+  for(const row of currentFeed.all){
+    try{
+      const pickup=await cityPoint(row.origin),dropoff=await cityPoint(row.destination);
+      const km=driver()?corridorDistance(pickup,dropoff,line,radius):
+        corridorDistance(from,to,await road(pickup,dropoff),radius);
+      if(km!==null)found.set(row.id,km);
+    }catch{skipped++;}
+  }
+  distances=found;renderFeed();
+  el('routeStatus').textContent=found.size+' anúncio(s) no sentido da viagem, até '+radius+' km da rota.'+
+    (skipped?' Não foi possível localizar ou traçar '+skipped+' anúncio(s).':'');
+});};
+for(const id of ['fromCity','toCity','radius'])el(id).oninput=()=>{resetCorridor();renderFeed();};
 run(show);

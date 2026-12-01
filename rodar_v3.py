@@ -15,16 +15,6 @@ def index():
     return FileResponse(frontend / "index.html")
 
 
-@app.get("/app.js", include_in_schema=False)
-def javascript():
-    return FileResponse(frontend / "app.js", media_type="application/javascript")
-
-
-@app.get("/style.css", include_in_schema=False)
-def stylesheet():
-    return FileResponse(frontend / "style.css", media_type="text/css")
-
-
 @app.get("/config.js", include_in_schema=False)
 def config():
     return Response("window.API_URL=window.location.origin;",
@@ -32,6 +22,11 @@ def config():
                     headers={"Cache-Control": "no-store"})
 
 
+from fastapi.staticfiles import StaticFiles
+app.mount("/", StaticFiles(directory=frontend), name="arquivos")
+
 if __name__ == "__main__":
     os.chdir(root)
+    from backend.demo_local import preparar
+    preparar()
     uvicorn.run(app, host="127.0.0.1", port=8000)

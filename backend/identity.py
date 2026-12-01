@@ -4,7 +4,8 @@ import secrets
 import time
 from uuid import uuid4
 
-from fastapi import Depends, HTTPException
+from typing import Literal
+from fastapi import Header, Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 from .repository import database
@@ -40,7 +41,8 @@ def login(q, email, password):
 bearer = HTTPBearer(auto_error=False)
 
 
-def current(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
+def current(credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+            x_operation_mode: Literal["solicitante","transportador"] | None = Header(default=None)):
     if not credentials:
         raise HTTPException(401, "Entre novamente.")
     token = credentials.credentials
@@ -49,7 +51,7 @@ def current(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)):
                    WHERE s.token=? AND s.expires>?""",(sha256(token.encode()).hexdigest(),int(time.time()))).fetchone()
     if not row:
         raise HTTPException(401,"Entre novamente.")
-    return dict(row)
+    return {"id": row["id"], "role": x_operation_mode or row["role"]}
 
 def role(user, expected):
     if user["role"] != expected:

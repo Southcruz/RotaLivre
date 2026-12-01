@@ -264,7 +264,7 @@ def feed(key: str, user=Depends(current)):
         LEFT JOIN cargo_details cd ON cd.cargo=c.id
         LEFT JOIN trip_details td ON td.trip=t.id
         LEFT JOIN vehicles v ON v.id=td.vehicle_id
-        WHERE c.open=1
+        WHERE c.owner<>t.owner AND c.open=1
           AND (cd.pickup IS NULL OR td.departure IS NULL OR cd.pickup=td.departure)
           AND (cd.pickup IS NULL OR cd.pickup>=?)
           AND (td.departure IS NULL OR td.departure>=?)
@@ -289,3 +289,14 @@ def feed(key: str, user=Depends(current)):
                 for row in found
                 if normalize_locality(row["origin"]) == normalize_locality(row["cargo_origin"])
                 and normalize_locality(row["destination"]) == normalize_locality(row["cargo_destination"])]
+
+
+@router.get("/loads/available", response_model=list[MarketFeedItem])
+def available_loads(user=Depends(current)):
+    role(user, "transportador")
+    with database() as q:
+        return rows(q("""SELECT c.id,c.origin,c.destination,c.weight,c.volume,
+                        d.description AS title,d.pickup AS day,d.photo
+                        FROM cargo c LEFT JOIN cargo_details d ON d.cargo=c.id
+                        WHERE c.owner<>? AND c.open=1 AND (d.pickup IS NULL OR d.pickup>=?)
+                        ORDER BY d.pickup,c.id""",(user["id"],date.today().isoformat())))

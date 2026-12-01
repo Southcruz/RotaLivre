@@ -39,13 +39,13 @@
     </section>
 
     <section id="panel" hidden>
-      <div class="welcome-row"><div><div class="eyebrow">PAINEL DE OPERAÇÕES</div><h1 id="title">Olá!</h1><p class="muted" id="welcomeText">Acompanhe suas rotas e oportunidades.</p></div><button id="publish" class="btn btn-primary publish-btn">＋ Publicar</button></div>
+      <label class="selector-label">Quero atuar como<select id="mode"><option value="solicitante">Solicitante · publicar carga e procurar transporte</option><option value="transportador">Transportador · publicar viagem e oferecer frete</option></select></label><div class="welcome-row"><div><div class="eyebrow">PAINEL DE OPERAÇÕES</div><h1 id="title">Olá!</h1><p class="muted" id="welcomeText">Acompanhe suas rotas e oportunidades.</p></div><button id="publish" class="btn btn-primary publish-btn">＋ Publicar</button></div>
       <nav class="app-nav" aria-label="Navegação principal">
         <button class="nav-item active" data-view="overview">⌂ <span>Visão geral</span></button>
         <button class="nav-item" data-view="myPostsView">▤ <span>Minhas publicações</span></button>
         <button class="nav-item" data-view="opportunities">◎ <span>Oportunidades</span></button>
         <button class="nav-item" data-view="offersView">⇄ <span>Propostas</span><span id="offerCount" class="nav-count" hidden>0</span></button>
-        <button id="garageBtn" class="nav-item" data-view="garageView">▣ <span>Minha garagem</span></button>
+        <button class="nav-item" id="chatNav" data-view="chatView">Conversas</button><button id="garageBtn" class="nav-item" data-view="garageView">▣ <span>Minha garagem</span></button>
         <button id="refresh" class="nav-item nav-refresh">↻ <span>Atualizar</span></button>
       </nav>
 
@@ -72,13 +72,14 @@
         <div id="myPosts" class="cards-grid"></div>
       </section>
 
-      <section id="opportunitiesView" class="content-card view-section" hidden>
-        <div class="section-heading"><div><div class="card-kicker">MATCHING INTELIGENTE</div><h2 id="feedTitle">Oportunidades para você</h2><p class="muted">Resultados compatíveis com a publicação selecionada.</p></div></div>
+      <section id="opportunities" class="content-card view-section" hidden>
+        <div class="section-heading"><div><div class="card-kicker">MATCHING INTELIGENTE</div><h2 id="feedTitle">Oportunidades para você</h2><p class="muted">Consulte o mural completo ou selecione sua publicação para encontrar rotas compatíveis.</p></div></div>
         <label class="selector-label">Escolha sua publicação<select id="selector"></select></label>
-        <div id="feed" class="cards-grid"></div>
+        <label class="selector-label">Região da origem<select id="region"><option value="">Todas as regiões</option></select></label><label class="selector-label">Município ou UF de origem<input id="localFilter" placeholder="Ex.: Arapiraca ou AL"></label><button type="button" class="btn" id="locate">Usar minha localização</button><small id="geoInfo" role="status">Com sua permissão, consultamos o OpenStreetMap com coordenadas aproximadas para identificar seu município e UF.</small><form id="corridor"><h3>Buscar perto da rota</h3><label>Origem<input id="fromCity" required placeholder="Arapiraca - AL"></label><label>Destino<input id="toCity" required placeholder="Maceió - AL"></label><label>Distância máxima até a rota<select id="radius"><option>10</option><option selected>25</option><option>50</option><option>100</option></select> km</label><button class="btn btn-primary">Buscar perto da rota</button><button type="button" class="btn" id="clearRoute">Limpar busca</button></form><p id="routeStatus" role="status"></p><div id="feed" class="cards-grid"></div>
       </section>
 
-      <section id="offersView" class="content-card view-section" hidden><div class="section-heading"><div><div class="card-kicker">NEGOCIAÇÕES</div><h2>Minhas propostas</h2><p class="muted">Acompanhe o andamento dos seus fretes.</p></div></div><div id="offers" class="cards-grid"></div></section>
+      <section id="chatView" class="content-card view-section" hidden><h2>Conversas</h2><div id="chatList"></div><h3 id="chatTitle"></h3><div id="chatLog"></div><form id="chatForm" hidden><label>Mensagem<textarea required maxlength="1500" id="chatBody"></textarea></label><button class="btn btn-primary">Enviar mensagem</button></form></section>
+<section id="offersView" class="content-card view-section" hidden><div class="section-heading"><div><div class="card-kicker">NEGOCIAÇÕES</div><h2>Minhas propostas</h2><p class="muted">Acompanhe o andamento dos seus fretes.</p></div></div><div id="offers" class="cards-grid"></div></section>
 
       <section id="garageView" class="content-card view-section" hidden><div class="section-heading"><div><div class="card-kicker">FROTA</div><h2>Minha garagem</h2><p class="muted">Gerencie os veículos usados nas suas viagens.</p></div></div><div id="vehicles" class="cards-grid"></div><div class="vehicle-form-wrap"><h3>Cadastrar veículo</h3><form id="vehicleForm" class="editor-form"><label>Modelo<input name="model" required placeholder="Ex.: Fiat Fiorino"></label><label>Placa<input name="plate" maxlength="8" required placeholder="ABC1D23"></label><label>Capacidade máxima (kg)<input name="max_weight" type="number" min="1" required></label><label>Volume máximo (litros)<input name="max_volume" type="number" min="1" required></label><label>Foto do veículo<input name="photo" type="file" accept="image/jpeg,image/png"></label><div class="editor-actions"><button class="btn btn-primary">Salvar veículo →</button></div></form></div></section>
 
@@ -89,7 +90,7 @@
           <label id="descField">Descrição da carga<input name="description" maxlength="160" placeholder="Ex.: 4 caixas de livros"></label>
           <div class="form-section-label">LOCALIDADES DO TRAJETO</div>
           <p class="muted location-help">Informe município e UF nos dois pontos. Ex.: Arapiraca - AL. Esses dados são usados para encontrar combinações.</p>
-          <label class="field-with-icon"><span class="field-pin start-pin"></span>Localidade de origem<input name="origin" required maxlength="100" placeholder="Cidade - UF (ex.: Arapiraca - AL)"></label>
+          <button type="button" class="btn" id="locateForm">Preencher origem com minha localização</button><label class="field-with-icon"><span class="field-pin start-pin"></span>Localidade de origem<input name="origin" required maxlength="100" placeholder="Cidade - UF (ex.: Arapiraca - AL)"></label>
           <label class="field-with-icon"><span class="field-pin end-pin"></span>Localidade de destino<input name="destination" required maxlength="100" placeholder="Cidade - UF (ex.: Maceió - AL)"></label>
           <label id="dateField">Data<input type="date" name="day" required></label>
           <div class="form-section-label">CAPACIDADE E DETALHES</div>
@@ -104,5 +105,5 @@
     <p id="notice" role="status" aria-live="polite"></p>
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="config.js"></script><script src="app.js"></script>
+  <script src="config.js"></script><script src="corridor.js"></script><script src="app.js"></script><script src="chat.js"></script>
 </body></html>
