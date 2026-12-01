@@ -1,0 +1,4 @@
+[tool.ruff.lint]
+select = ["F","C90"]
+[tool.ruff.lint.mccabe]
+max-complexity = 10
