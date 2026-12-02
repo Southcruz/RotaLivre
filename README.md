@@ -429,6 +429,10 @@ O código-fonte e os materiais de desenvolvimento estão disponíveis publicamen
 
 **Repositório:** https://github.com/Southcruz/RotaLivre
 
+**Link Vercel:** https://rotalivre-frontend-inky.vercel.app/
+
+**Link Render /health:** https://rotalivre-hj29.onrender.com/health
+
 ---
 
 ## 16. Considerações finais
@@ -438,8 +442,5 @@ O RotaLIVRE constitui uma aplicação de Sistemas de Informação voltada à oti
 Sua implementação integra mecanismos de publicação, consulta geográfica, compatibilidade de oportunidades, negociação e comunicação, utilizando uma arquitetura orientada à separação de responsabilidades e à integridade das operações.
 
 O projeto também estabelece uma base técnica para a evolução incremental da plataforma, considerando aspectos de manutenibilidade, segurança, desempenho e escalabilidade.
-
-Link Vercel: https://rotalivre-frontend-inky.vercel.app/
-Link Render /health: https://rotalivre-hj29.onrender.com/health
 
 **RotaLIVRE — Plataforma de Compartilhamento de Capacidade Ociosa em Fretes.**
