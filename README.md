@@ -439,4 +439,7 @@ Sua implementação integra mecanismos de publicação, consulta geográfica, co
 
 O projeto também estabelece uma base técnica para a evolução incremental da plataforma, considerando aspectos de manutenibilidade, segurança, desempenho e escalabilidade.
 
+Link Vercel: https://rotalivre-frontend-inky.vercel.app/
+Link Render /health: https://rotalivre-hj29.onrender.com/health
+
 **RotaLIVRE — Plataforma de Compartilhamento de Capacidade Ociosa em Fretes.**
